@@ -1,5 +1,10 @@
 #include "lexer.h"
 #include <stdexcept>
+#include <cctype>
+
+namespace {
+bool isDigit(char c) { return c >= '0' && c <= '9'; }
+}
 
 Lexer::Lexer(std::string source) : source(std::move(source)) {}
 
@@ -62,7 +67,42 @@ void Lexer::scanToken() {
         case '\n':
             line++;
             break;
+        case '"': {
+            std::string result;
+            while (peek() != '"' && !isAtEnd()) {
+                char ch = advance();
+                if (ch == '\n') line++;
+                if (ch == '\\') {
+                    char esc = advance();
+                    switch (esc) {
+                        case 'n': result += '\n'; break;
+                        case 't': result += '\t'; break;
+                        case '\\': result += '\\'; break;
+                        case '"': result += '"'; break;
+                        default:
+                            throw std::runtime_error("[line " + std::to_string(line) + "] Error: Invalid escape sequence.");
+                    }
+                } else {
+                    result += ch;
+                }
+            }
+            if (isAtEnd())
+                throw std::runtime_error("[line " + std::to_string(line) + "] Error: Unterminated string.");
+            advance();
+            addToken(TokenType::STRING, result);
+            break;
+        }
         default:
+            if (isDigit(c)) {
+                while (isDigit(peek())) advance();
+                if (peek() == '.' && isDigit(peekNext())) {
+                    advance();
+                    while (isDigit(peek())) advance();
+                }
+                double value = std::stod(source.substr(start, current - start));
+                addToken(TokenType::NUMBER, value);
+                break;
+            }
             throw std::runtime_error("[line " + std::to_string(line) + "] Error: Unexpected character.");
     }
 }
