@@ -1,9 +1,21 @@
 #include "lexer.h"
 #include <stdexcept>
 #include <cctype>
+#include <unordered_map>
 
 namespace {
 bool isDigit(char c) { return c >= '0' && c <= '9'; }
+bool isAlpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+bool isAlphaNumeric(char c) { return isAlpha(c) || isDigit(c); }
+
+const std::unordered_map<std::string, TokenType> keywords = {
+    {"bowl", TokenType::BOWL}, {"recipe", TokenType::RECIPE},
+    {"if", TokenType::IF}, {"else", TokenType::ELSE},
+    {"while", TokenType::WHILE}, {"for", TokenType::FOR},
+    {"serve", TokenType::SERVE}, {"true", TokenType::TRUE},
+    {"false", TokenType::FALSE}, {"bland", TokenType::BLAND},
+    {"and", TokenType::AND}, {"or", TokenType::OR}
+};
 }
 
 Lexer::Lexer(std::string source) : source(std::move(source)) {}
@@ -55,6 +67,10 @@ void Lexer::scanToken() {
         case '+': addToken(TokenType::PLUS); break;
         case '-': addToken(TokenType::MINUS); break;
         case '*': addToken(TokenType::STAR); break;
+        case '!': addToken(match('=') ? TokenType::BANG_EQUAL : TokenType::BANG); break;
+        case '=': addToken(match('=') ? TokenType::EQUAL_EQUAL : TokenType::EQUAL); break;
+        case '<': addToken(match('=') ? TokenType::LESS_EQUAL : TokenType::LESS); break;
+        case '>': addToken(match('=') ? TokenType::GREATER_EQUAL : TokenType::GREATER); break;
         case '/':
             if (match('/')) {
                 while (peek() != '\n' && !isAtEnd()) advance();
@@ -101,6 +117,13 @@ void Lexer::scanToken() {
                 }
                 double value = std::stod(source.substr(start, current - start));
                 addToken(TokenType::NUMBER, value);
+                break;
+            }
+            if (isAlpha(c)) {
+                while (isAlphaNumeric(peek())) advance();
+                std::string text = source.substr(start, current - start);
+                auto it = keywords.find(text);
+                addToken(it != keywords.end() ? it->second : TokenType::IDENTIFIER);
                 break;
             }
             throw std::runtime_error("[line " + std::to_string(line) + "] Error: Unexpected character.");
