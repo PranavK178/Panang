@@ -1,0 +1,20 @@
+#pragma once
+#include <vector>
+#include "token.h"
+#include "ast.h"
+
+class Parser {
+public:
+    explicit Parser(std::vector<Token> tokens);
+    std::unique_ptr<Expr> parseExpression(); // temporary entry point for this commit only
+private:
+    std::vector<Token> tokens;
+    int current = 0;
+    bool isAtEnd() const;
+    const Token& peek() const;
+    const Token& previous() const;
+    const Token& advance();
+    bool check(TokenType type) const;
+    bool match(std::initializer_list<TokenType> types);
+    const Token& consume(TokenType type, const std::string& message);
+};
