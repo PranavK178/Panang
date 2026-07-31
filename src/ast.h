@@ -21,3 +21,24 @@ struct CallExpr : Expr {
     Token paren;
     std::vector<std::unique_ptr<Expr>> arguments;
 };
+
+struct Stmt {
+    int line;
+    virtual ~Stmt() = default;
+};
+
+struct ExpressionStmt : Stmt { std::unique_ptr<Expr> expression; };
+struct BowlStmt : Stmt { Token name; std::unique_ptr<Expr> initializer; };
+struct BlockStmt : Stmt { std::vector<std::unique_ptr<Stmt>> statements; };
+struct IfStmt : Stmt {
+    std::unique_ptr<Expr> condition;
+    std::unique_ptr<Stmt> thenBranch;
+    std::unique_ptr<Stmt> elseBranch;
+};
+struct WhileStmt : Stmt { std::unique_ptr<Expr> condition; std::unique_ptr<Stmt> body; };
+struct RecipeStmt : Stmt {
+    Token name;
+    std::vector<Token> params;
+    std::vector<std::unique_ptr<Stmt>> body;
+};
+struct ServeStmt : Stmt { Token keyword; std::unique_ptr<Expr> value; };
