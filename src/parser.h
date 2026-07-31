@@ -17,4 +17,10 @@ private:
     bool check(TokenType type) const;
     bool match(std::initializer_list<TokenType> types);
     const Token& consume(TokenType type, const std::string& message);
+
+    std::unique_ptr<Expr> literal(Value v);
+    std::unique_ptr<Expr> primary();
+    std::unique_ptr<Expr> unary();
+    std::unique_ptr<Expr> call();
+    std::unique_ptr<Expr> expression();
 };
