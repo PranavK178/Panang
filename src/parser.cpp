@@ -142,8 +142,49 @@ std::unique_ptr<Expr> Parser::equality() {
     return expr;
 }
 
+std::unique_ptr<Expr> Parser::logicAnd() {
+    auto expr = equality();
+    while (match({TokenType::AND})) {
+        Token op = previous();
+        auto right = equality();
+        auto l = std::make_unique<LogicalExpr>();
+        l->left = std::move(expr); l->op = op; l->right = std::move(right);
+        l->line = op.line;
+        expr = std::move(l);
+    }
+    return expr;
+}
+
+std::unique_ptr<Expr> Parser::logicOr() {
+    auto expr = logicAnd();
+    while (match({TokenType::OR})) {
+        Token op = previous();
+        auto right = logicAnd();
+        auto l = std::make_unique<LogicalExpr>();
+        l->left = std::move(expr); l->op = op; l->right = std::move(right);
+        l->line = op.line;
+        expr = std::move(l);
+    }
+    return expr;
+}
+
+std::unique_ptr<Expr> Parser::assignment() {
+    auto expr = logicOr();
+    if (match({TokenType::EQUAL})) {
+        Token equals = previous();
+        auto value = assignment();
+        if (auto* v = dynamic_cast<VariableExpr*>(expr.get())) {
+            auto a = std::make_unique<AssignExpr>();
+            a->name = v->name; a->value = std::move(value); a->line = equals.line;
+            return a;
+        }
+        throw ParseError{equals.line, "Invalid assignment target."};
+    }
+    return expr;
+}
+
 std::unique_ptr<Expr> Parser::expression() {
-    return equality(); // temporary until Commit 14 wires in assignment/logic_or/logic_and
+    return assignment();
 }
 
 std::unique_ptr<Expr> Parser::parseExpression() {

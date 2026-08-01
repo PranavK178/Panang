@@ -26,5 +26,8 @@ private:
     std::unique_ptr<Expr> term();
     std::unique_ptr<Expr> comparison();
     std::unique_ptr<Expr> equality();
+    std::unique_ptr<Expr> logicAnd();
+    std::unique_ptr<Expr> logicOr();
+    std::unique_ptr<Expr> assignment();
     std::unique_ptr<Expr> expression();
 };
