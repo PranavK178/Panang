@@ -90,8 +90,60 @@ std::unique_ptr<Expr> Parser::call() {
     return primary();
 }
 
+std::unique_ptr<Expr> Parser::factor() {
+    auto expr = unary();
+    while (match({TokenType::STAR, TokenType::SLASH})) {
+        Token op = previous();
+        auto right = unary();
+        auto b = std::make_unique<BinaryExpr>();
+        b->left = std::move(expr); b->op = op; b->right = std::move(right);
+        b->line = op.line;
+        expr = std::move(b);
+    }
+    return expr;
+}
+
+std::unique_ptr<Expr> Parser::term() {
+    auto expr = factor();
+    while (match({TokenType::PLUS, TokenType::MINUS})) {
+        Token op = previous();
+        auto right = factor();
+        auto b = std::make_unique<BinaryExpr>();
+        b->left = std::move(expr); b->op = op; b->right = std::move(right);
+        b->line = op.line;
+        expr = std::move(b);
+    }
+    return expr;
+}
+
+std::unique_ptr<Expr> Parser::comparison() {
+    auto expr = term();
+    while (match({TokenType::GREATER, TokenType::GREATER_EQUAL, TokenType::LESS, TokenType::LESS_EQUAL})) {
+        Token op = previous();
+        auto right = term();
+        auto b = std::make_unique<BinaryExpr>();
+        b->left = std::move(expr); b->op = op; b->right = std::move(right);
+        b->line = op.line;
+        expr = std::move(b);
+    }
+    return expr;
+}
+
+std::unique_ptr<Expr> Parser::equality() {
+    auto expr = comparison();
+    while (match({TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL})) {
+        Token op = previous();
+        auto right = comparison();
+        auto b = std::make_unique<BinaryExpr>();
+        b->left = std::move(expr); b->op = op; b->right = std::move(right);
+        b->line = op.line;
+        expr = std::move(b);
+    }
+    return expr;
+}
+
 std::unique_ptr<Expr> Parser::expression() {
-    return unary(); // temporary until Commit 13/14 build out the full precedence chain
+    return equality(); // temporary until Commit 14 wires in assignment/logic_or/logic_and
 }
 
 std::unique_ptr<Expr> Parser::parseExpression() {
