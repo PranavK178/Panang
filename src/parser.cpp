@@ -209,7 +209,16 @@ std::unique_ptr<Stmt> Parser::bowlDeclaration() {
     return s;
 }
 
+std::unique_ptr<Stmt> Parser::block() {
+    auto b = std::make_unique<BlockStmt>();
+    while (!check(TokenType::RBRACE) && !isAtEnd())
+        b->statements.push_back(declaration());
+    consume(TokenType::RBRACE, "Expect '}' after block.");
+    return b;
+}
+
 std::unique_ptr<Stmt> Parser::statement() {
+    if (match({TokenType::LBRACE})) return block();
     return exprStatement();
 }
 
