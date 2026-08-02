@@ -7,6 +7,7 @@ class Parser {
 public:
     explicit Parser(std::vector<Token> tokens);
     std::unique_ptr<Expr> parseExpression(); // temporary entry point for this commit only
+    std::vector<std::unique_ptr<Stmt>> parse();
 private:
     std::vector<Token> tokens;
     int current = 0;
@@ -30,4 +31,9 @@ private:
     std::unique_ptr<Expr> logicOr();
     std::unique_ptr<Expr> assignment();
     std::unique_ptr<Expr> expression();
+
+    std::unique_ptr<Stmt> exprStatement();
+    std::unique_ptr<Stmt> bowlDeclaration();
+    std::unique_ptr<Stmt> statement();
+    std::unique_ptr<Stmt> declaration();
 };

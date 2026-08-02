@@ -190,3 +190,36 @@ std::unique_ptr<Expr> Parser::expression() {
 std::unique_ptr<Expr> Parser::parseExpression() {
     return expression();
 }
+
+std::unique_ptr<Stmt> Parser::exprStatement() {
+    auto expr = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after expression.");
+    auto s = std::make_unique<ExpressionStmt>();
+    s->expression = std::move(expr); s->line = previous().line;
+    return s;
+}
+
+std::unique_ptr<Stmt> Parser::bowlDeclaration() {
+    Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
+    std::unique_ptr<Expr> initializer = nullptr;
+    if (match({TokenType::EQUAL})) initializer = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
+    auto s = std::make_unique<BowlStmt>();
+    s->name = name; s->initializer = std::move(initializer); s->line = name.line;
+    return s;
+}
+
+std::unique_ptr<Stmt> Parser::statement() {
+    return exprStatement();
+}
+
+std::unique_ptr<Stmt> Parser::declaration() {
+    if (match({TokenType::BOWL})) return bowlDeclaration();
+    return statement();
+}
+
+std::vector<std::unique_ptr<Stmt>> Parser::parse() {
+    std::vector<std::unique_ptr<Stmt>> stmts;
+    while (!isAtEnd()) stmts.push_back(declaration());
+    return stmts;
+}
