@@ -35,6 +35,7 @@ private:
     std::unique_ptr<Stmt> exprStatement();
     std::unique_ptr<Stmt> bowlDeclaration();
     std::unique_ptr<Stmt> block();
+    std::unique_ptr<Stmt> ifStatement();
     std::unique_ptr<Stmt> statement();
     std::unique_ptr<Stmt> declaration();
 };

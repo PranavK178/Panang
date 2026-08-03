@@ -217,8 +217,22 @@ std::unique_ptr<Stmt> Parser::block() {
     return b;
 }
 
+std::unique_ptr<Stmt> Parser::ifStatement() {
+    consume(TokenType::LPAREN, "Expect '(' after 'if'.");
+    auto cond = expression();
+    consume(TokenType::RPAREN, "Expect ')' after if condition.");
+    auto thenBranch = statement();
+    std::unique_ptr<Stmt> elseBranch = nullptr;
+    if (match({TokenType::ELSE})) elseBranch = statement();
+    auto s = std::make_unique<IfStmt>();
+    s->condition = std::move(cond); s->thenBranch = std::move(thenBranch);
+    s->elseBranch = std::move(elseBranch);
+    return s;
+}
+
 std::unique_ptr<Stmt> Parser::statement() {
     if (match({TokenType::LBRACE})) return block();
+    if (match({TokenType::IF})) return ifStatement();
     return exprStatement();
 }
 
