@@ -240,10 +240,62 @@ std::unique_ptr<Stmt> Parser::whileStatement() {
     return s;
 }
 
+std::unique_ptr<Stmt> Parser::forStatement() {
+    consume(TokenType::LPAREN, "Expect '(' after 'for'.");
+
+    std::unique_ptr<Stmt> initializer;
+    if (match({TokenType::SEMICOLON})) {
+        initializer = nullptr;
+    } else if (match({TokenType::BOWL})) {
+        initializer = bowlDeclaration();
+    } else {
+        initializer = exprStatement();
+    }
+
+    std::unique_ptr<Expr> condition = nullptr;
+    if (!check(TokenType::SEMICOLON)) condition = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after loop condition.");
+
+    std::unique_ptr<Expr> increment = nullptr;
+    if (!check(TokenType::RPAREN)) increment = expression();
+    consume(TokenType::RPAREN, "Expect ')' after for clauses.");
+
+    auto body = statement();
+
+    if (increment != nullptr) {
+        auto incStmt = std::make_unique<ExpressionStmt>();
+        incStmt->expression = std::move(increment);
+        auto wrapped = std::make_unique<BlockStmt>();
+        wrapped->statements.push_back(std::move(body));
+        wrapped->statements.push_back(std::move(incStmt));
+        body = std::move(wrapped);
+    }
+
+    if (condition == nullptr) {
+        auto lit = std::make_unique<LiteralExpr>();
+        lit->value = Value(true);
+        condition = std::move(lit);
+    }
+    auto whileStmt = std::make_unique<WhileStmt>();
+    whileStmt->condition = std::move(condition);
+    whileStmt->body = std::move(body);
+    body = std::move(whileStmt);
+
+    if (initializer != nullptr) {
+        auto wrapped = std::make_unique<BlockStmt>();
+        wrapped->statements.push_back(std::move(initializer));
+        wrapped->statements.push_back(std::move(body));
+        body = std::move(wrapped);
+    }
+
+    return body;
+}
+
 std::unique_ptr<Stmt> Parser::statement() {
     if (match({TokenType::LBRACE})) return block();
     if (match({TokenType::IF})) return ifStatement();
     if (match({TokenType::WHILE})) return whileStatement();
+    if (match({TokenType::FOR})) return forStatement();
     return exprStatement();
 }
 
