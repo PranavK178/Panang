@@ -230,9 +230,20 @@ std::unique_ptr<Stmt> Parser::ifStatement() {
     return s;
 }
 
+std::unique_ptr<Stmt> Parser::whileStatement() {
+    consume(TokenType::LPAREN, "Expect '(' after 'while'.");
+    auto cond = expression();
+    consume(TokenType::RPAREN, "Expect ')' after condition.");
+    auto body = statement();
+    auto s = std::make_unique<WhileStmt>();
+    s->condition = std::move(cond); s->body = std::move(body);
+    return s;
+}
+
 std::unique_ptr<Stmt> Parser::statement() {
     if (match({TokenType::LBRACE})) return block();
     if (match({TokenType::IF})) return ifStatement();
+    if (match({TokenType::WHILE})) return whileStatement();
     return exprStatement();
 }
 
