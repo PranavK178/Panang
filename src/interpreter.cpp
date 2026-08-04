@@ -1,0 +1,74 @@
+#include "interpreter.h"
+#include "errors.h"
+
+Interpreter::Interpreter() {
+    globals = std::make_shared<Environment>();
+    environment = globals;
+}
+
+Value Interpreter::visitUnary(UnaryExpr& e) {
+    Value right = evaluate(e.right.get());
+    switch (e.op.type) {
+        case TokenType::MINUS:
+            if (!std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operand must be a number."};
+            return -std::get<double>(right);
+        case TokenType::BANG:
+            return !isTruthy(right);
+        default:
+            throw RuntimeError{e.op.line, "Unknown unary operator."};
+    }
+}
+
+namespace {
+bool valuesEqual(const Value& a, const Value& b) {
+    return a == b;
+}
+}
+
+Value Interpreter::visitBinary(BinaryExpr& e) {
+    Value left = evaluate(e.left.get());
+    Value right = evaluate(e.right.get());
+    switch (e.op.type) {
+        case TokenType::PLUS:
+            if (std::holds_alternative<double>(left) && std::holds_alternative<double>(right))
+                return std::get<double>(left) + std::get<double>(right);
+            if (std::holds_alternative<std::string>(left) && std::holds_alternative<std::string>(right))
+                return std::get<std::string>(left) + std::get<std::string>(right);
+            throw RuntimeError{e.op.line, "Operands must be two numbers or two strings."};
+        case TokenType::MINUS:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) - std::get<double>(right);
+        case TokenType::STAR:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) * std::get<double>(right);
+        case TokenType::SLASH:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) / std::get<double>(right);
+        case TokenType::GREATER:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) > std::get<double>(right);
+        case TokenType::GREATER_EQUAL:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) >= std::get<double>(right);
+        case TokenType::LESS:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) < std::get<double>(right);
+        case TokenType::LESS_EQUAL:
+            if (!std::holds_alternative<double>(left) || !std::holds_alternative<double>(right))
+                throw RuntimeError{e.op.line, "Operands must be numbers."};
+            return std::get<double>(left) <= std::get<double>(right);
+        case TokenType::EQUAL_EQUAL:
+            return valuesEqual(left, right);
+        case TokenType::BANG_EQUAL:
+            return !valuesEqual(left, right);
+        default:
+            throw RuntimeError{e.op.line, "Unknown binary operator."};
+    }
+}
