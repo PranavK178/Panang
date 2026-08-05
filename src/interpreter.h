@@ -12,8 +12,8 @@ public:
     Value visitGrouping(GroupingExpr& e) override { return evaluate(e.expression.get()); }
     Value visitUnary(UnaryExpr& e) override;
     Value visitBinary(BinaryExpr& e) override;
-    Value visitVariable(VariableExpr& e) override { return Value(std::monostate{}); } // wired Commit 26
-    Value visitAssign(AssignExpr& e) override { return Value(std::monostate{}); }     // wired Commit 26
+    Value visitVariable(VariableExpr& e) override;
+    Value visitAssign(AssignExpr& e) override;
     Value visitLogical(LogicalExpr& e) override { return Value(std::monostate{}); }   // wired later
     Value visitCall(CallExpr& e) override { return Value(std::monostate{}); }         // wired Commit 34
 private:

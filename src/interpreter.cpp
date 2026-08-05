@@ -6,6 +6,16 @@ Interpreter::Interpreter() {
     environment = globals;
 }
 
+Value Interpreter::visitVariable(VariableExpr& e) {
+    return environment->get(e.name);
+}
+
+Value Interpreter::visitAssign(AssignExpr& e) {
+    Value v = evaluate(e.value.get());
+    environment->assign(e.name, v);
+    return v;
+}
+
 Value Interpreter::visitUnary(UnaryExpr& e) {
     Value right = evaluate(e.right.get());
     switch (e.op.type) {
