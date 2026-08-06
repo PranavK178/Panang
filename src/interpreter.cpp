@@ -6,6 +6,15 @@ Interpreter::Interpreter() {
     environment = globals;
 }
 
+void Interpreter::visitExpression(ExpressionStmt& s) {
+    evaluate(s.expression.get());
+}
+
+void Interpreter::visitBowl(BowlStmt& s) {
+    Value v = s.initializer ? evaluate(s.initializer.get()) : Value(std::monostate{});
+    environment->define(s.name.lexeme, v);
+}
+
 Value Interpreter::visitVariable(VariableExpr& e) {
     return environment->get(e.name);
 }

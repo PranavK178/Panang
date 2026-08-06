@@ -66,23 +66,60 @@ struct CallExpr : Expr {
     Value accept(ExprVisitor& v) override { return v.visitCall(*this); }
 };
 
+struct ExpressionStmt;
+struct BowlStmt;
+struct BlockStmt;
+struct IfStmt;
+struct WhileStmt;
+struct RecipeStmt;
+struct ServeStmt;
+
+struct StmtVisitor {
+    virtual void visitExpression(ExpressionStmt&) = 0;
+    virtual void visitBowl(BowlStmt&) = 0;
+    virtual void visitBlock(BlockStmt&) = 0;
+    virtual void visitIf(IfStmt&) = 0;
+    virtual void visitWhile(WhileStmt&) = 0;
+    virtual void visitRecipe(RecipeStmt&) = 0;
+    virtual void visitServe(ServeStmt&) = 0;
+    virtual ~StmtVisitor() = default;
+};
+
 struct Stmt {
     int line;
+    virtual void accept(StmtVisitor& v) = 0;
     virtual ~Stmt() = default;
 };
 
-struct ExpressionStmt : Stmt { std::unique_ptr<Expr> expression; };
-struct BowlStmt : Stmt { Token name; std::unique_ptr<Expr> initializer; };
-struct BlockStmt : Stmt { std::vector<std::unique_ptr<Stmt>> statements; };
+struct ExpressionStmt : Stmt {
+    std::unique_ptr<Expr> expression;
+    void accept(StmtVisitor& v) override { v.visitExpression(*this); }
+};
+struct BowlStmt : Stmt {
+    Token name; std::unique_ptr<Expr> initializer;
+    void accept(StmtVisitor& v) override { v.visitBowl(*this); }
+};
+struct BlockStmt : Stmt {
+    std::vector<std::unique_ptr<Stmt>> statements;
+    void accept(StmtVisitor& v) override { v.visitBlock(*this); }
+};
 struct IfStmt : Stmt {
     std::unique_ptr<Expr> condition;
     std::unique_ptr<Stmt> thenBranch;
     std::unique_ptr<Stmt> elseBranch;
+    void accept(StmtVisitor& v) override { v.visitIf(*this); }
 };
-struct WhileStmt : Stmt { std::unique_ptr<Expr> condition; std::unique_ptr<Stmt> body; };
+struct WhileStmt : Stmt {
+    std::unique_ptr<Expr> condition; std::unique_ptr<Stmt> body;
+    void accept(StmtVisitor& v) override { v.visitWhile(*this); }
+};
 struct RecipeStmt : Stmt {
     Token name;
     std::vector<Token> params;
     std::vector<std::unique_ptr<Stmt>> body;
+    void accept(StmtVisitor& v) override { v.visitRecipe(*this); }
 };
-struct ServeStmt : Stmt { Token keyword; std::unique_ptr<Expr> value; };
+struct ServeStmt : Stmt {
+    Token keyword; std::unique_ptr<Expr> value;
+    void accept(StmtVisitor& v) override { v.visitServe(*this); }
+};
