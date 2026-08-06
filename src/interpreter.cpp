@@ -6,6 +6,23 @@ Interpreter::Interpreter() {
     environment = globals;
 }
 
+void Interpreter::executeBlock(std::vector<std::unique_ptr<Stmt>>& stmts,
+                                std::shared_ptr<Environment> newEnv) {
+    auto previous = environment;
+    try {
+        environment = newEnv;
+        for (auto& s : stmts) execute(s.get());
+    } catch (...) {
+        environment = previous;
+        throw;
+    }
+    environment = previous;
+}
+
+void Interpreter::visitBlock(BlockStmt& s) {
+    executeBlock(s.statements, std::make_shared<Environment>(environment));
+}
+
 void Interpreter::visitExpression(ExpressionStmt& s) {
     evaluate(s.expression.get());
 }
