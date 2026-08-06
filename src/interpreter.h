@@ -23,8 +23,8 @@ public:
     void visitExpression(ExpressionStmt& s) override;
     void visitBowl(BowlStmt& s) override;
     void visitBlock(BlockStmt& s) override;
-    void visitIf(IfStmt& s) override {}          // wired Commit 30
-    void visitWhile(WhileStmt& s) override {}    // wired Commit 30
+    void visitIf(IfStmt& s) override;
+    void visitWhile(WhileStmt& s) override;
     void visitRecipe(RecipeStmt& s) override {}  // wired Commit 36
     void visitServe(ServeStmt& s) override {}    // wired Commit 35
 private:

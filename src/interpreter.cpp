@@ -23,6 +23,15 @@ void Interpreter::visitBlock(BlockStmt& s) {
     executeBlock(s.statements, std::make_shared<Environment>(environment));
 }
 
+void Interpreter::visitIf(IfStmt& s) {
+    if (isTruthy(evaluate(s.condition.get()))) execute(s.thenBranch.get());
+    else if (s.elseBranch) execute(s.elseBranch.get());
+}
+
+void Interpreter::visitWhile(WhileStmt& s) {
+    while (isTruthy(evaluate(s.condition.get()))) execute(s.body.get());
+}
+
 void Interpreter::visitExpression(ExpressionStmt& s) {
     evaluate(s.expression.get());
 }
