@@ -305,11 +305,22 @@ std::unique_ptr<Stmt> Parser::forStatement() {
     return body;
 }
 
+std::unique_ptr<Stmt> Parser::serveStatement() {
+    Token keyword = previous();
+    std::unique_ptr<Expr> value = nullptr;
+    if (!check(TokenType::SEMICOLON)) value = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after serve value.");
+    auto s = std::make_unique<ServeStmt>();
+    s->keyword = keyword; s->value = std::move(value);
+    return s;
+}
+
 std::unique_ptr<Stmt> Parser::statement() {
     if (match({TokenType::LBRACE})) return block();
     if (match({TokenType::IF})) return ifStatement();
     if (match({TokenType::WHILE})) return whileStatement();
     if (match({TokenType::FOR})) return forStatement();
+    if (match({TokenType::SERVE})) return serveStatement();
     return exprStatement();
 }
 
