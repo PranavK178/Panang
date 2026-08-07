@@ -87,7 +87,21 @@ std::unique_ptr<Expr> Parser::unary() {
 }
 
 std::unique_ptr<Expr> Parser::call() {
-    return primary();
+    auto expr = primary();
+    while (true) {
+        if (match({TokenType::LPAREN})) {
+            auto c = std::make_unique<CallExpr>();
+            c->callee = std::move(expr);
+            if (!check(TokenType::RPAREN)) {
+                do { c->arguments.push_back(expression()); }
+                while (match({TokenType::COMMA}));
+            }
+            c->paren = consume(TokenType::RPAREN, "Expect ')' after arguments.");
+            c->line = c->paren.line;
+            expr = std::move(c);
+        } else break;
+    }
+    return expr;
 }
 
 std::unique_ptr<Expr> Parser::factor() {
@@ -299,8 +313,26 @@ std::unique_ptr<Stmt> Parser::statement() {
     return exprStatement();
 }
 
+std::unique_ptr<Stmt> Parser::recipeDeclaration() {
+    Token name = consume(TokenType::IDENTIFIER, "Expect recipe name.");
+    consume(TokenType::LPAREN, "Expect '(' after recipe name.");
+    std::vector<Token> params;
+    if (!check(TokenType::RPAREN)) {
+        do { params.push_back(consume(TokenType::IDENTIFIER, "Expect parameter name.")); }
+        while (match({TokenType::COMMA}));
+    }
+    consume(TokenType::RPAREN, "Expect ')' after parameters.");
+    consume(TokenType::LBRACE, "Expect '{' before recipe body.");
+    auto bodyBlock = block();
+    auto s = std::make_unique<RecipeStmt>();
+    s->name = name; s->params = std::move(params);
+    s->body = std::move(static_cast<BlockStmt*>(bodyBlock.get())->statements);
+    return s;
+}
+
 std::unique_ptr<Stmt> Parser::declaration() {
     if (match({TokenType::BOWL})) return bowlDeclaration();
+    if (match({TokenType::RECIPE})) return recipeDeclaration();
     return statement();
 }
 

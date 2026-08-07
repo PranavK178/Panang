@@ -39,5 +39,6 @@ private:
     std::unique_ptr<Stmt> whileStatement();
     std::unique_ptr<Stmt> forStatement();
     std::unique_ptr<Stmt> statement();
+    std::unique_ptr<Stmt> recipeDeclaration();
     std::unique_ptr<Stmt> declaration();
 };
