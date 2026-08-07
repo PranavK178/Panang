@@ -23,6 +23,27 @@ void Interpreter::visitBlock(BlockStmt& s) {
     executeBlock(s.statements, std::make_shared<Environment>(environment));
 }
 
+Value PanangFunction::call(Interpreter& interp, std::vector<Value>& args) {
+    auto callEnv = std::make_shared<Environment>(closure);
+    for (size_t i = 0; i < declaration->params.size(); i++)
+        callEnv->define(declaration->params[i].lexeme, args[i]);
+    interp.executeBlock(declaration->body, callEnv);
+    return Value(std::monostate{}); // real return value wired in Commit 35
+}
+
+Value Interpreter::visitCall(CallExpr& e) {
+    Value callee = evaluate(e.callee.get());
+    if (!std::holds_alternative<std::shared_ptr<PanangFunction>>(callee))
+        throw RuntimeError{e.paren.line, "Can only call functions."};
+    auto fn = std::get<std::shared_ptr<PanangFunction>>(callee);
+    std::vector<Value> args;
+    for (auto& a : e.arguments) args.push_back(evaluate(a.get()));
+    if (args.size() != fn->arity())
+        throw RuntimeError{e.paren.line, "Expected " + std::to_string(fn->arity()) +
+                                          " arguments but got " + std::to_string(args.size()) + "."};
+    return fn->call(*this, args);
+}
+
 void Interpreter::visitIf(IfStmt& s) {
     if (isTruthy(evaluate(s.condition.get()))) execute(s.thenBranch.get());
     else if (s.elseBranch) execute(s.elseBranch.get());

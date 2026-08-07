@@ -3,6 +3,7 @@
 #include "ast.h"
 #include "value.h"
 #include "environment.h"
+#include "callable.h"
 
 class Interpreter : public ExprVisitor, public StmtVisitor {
 public:
@@ -18,7 +19,7 @@ public:
     Value visitVariable(VariableExpr& e) override;
     Value visitAssign(AssignExpr& e) override;
     Value visitLogical(LogicalExpr& e) override { return Value(std::monostate{}); }   // wired later
-    Value visitCall(CallExpr& e) override { return Value(std::monostate{}); }         // wired Commit 34
+    Value visitCall(CallExpr& e) override;
 
     void visitExpression(ExpressionStmt& s) override;
     void visitBowl(BowlStmt& s) override;
