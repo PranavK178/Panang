@@ -27,7 +27,7 @@ public:
     void visitIf(IfStmt& s) override;
     void visitWhile(WhileStmt& s) override;
     void visitRecipe(RecipeStmt& s) override {}  // wired Commit 36
-    void visitServe(ServeStmt& s) override {}    // wired Commit 35
+    void visitServe(ServeStmt& s) override;
 private:
     std::shared_ptr<Environment> globals;
     std::shared_ptr<Environment> environment;

@@ -27,8 +27,12 @@ Value PanangFunction::call(Interpreter& interp, std::vector<Value>& args) {
     auto callEnv = std::make_shared<Environment>(closure);
     for (size_t i = 0; i < declaration->params.size(); i++)
         callEnv->define(declaration->params[i].lexeme, args[i]);
-    interp.executeBlock(declaration->body, callEnv);
-    return Value(std::monostate{}); // real return value wired in Commit 35
+    try {
+        interp.executeBlock(declaration->body, callEnv);
+    } catch (ReturnException& r) {
+        return r.value;
+    }
+    return Value(std::monostate{}); // no serve statement was hit — implicit bland return
 }
 
 Value Interpreter::visitCall(CallExpr& e) {
@@ -42,6 +46,11 @@ Value Interpreter::visitCall(CallExpr& e) {
         throw RuntimeError{e.paren.line, "Expected " + std::to_string(fn->arity()) +
                                           " arguments but got " + std::to_string(args.size()) + "."};
     return fn->call(*this, args);
+}
+
+void Interpreter::visitServe(ServeStmt& s) {
+    Value v = s.value ? evaluate(s.value.get()) : Value(std::monostate{});
+    throw ReturnException(v);
 }
 
 void Interpreter::visitIf(IfStmt& s) {
