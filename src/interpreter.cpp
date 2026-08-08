@@ -48,6 +48,13 @@ Value Interpreter::visitCall(CallExpr& e) {
     return fn->call(*this, args);
 }
 
+void Interpreter::visitRecipe(RecipeStmt& s) {
+    auto fn = std::make_shared<PanangFunction>();
+    fn->declaration = &s;
+    fn->closure = environment;
+    environment->define(s.name.lexeme, Value(fn));
+}
+
 void Interpreter::visitServe(ServeStmt& s) {
     Value v = s.value ? evaluate(s.value.get()) : Value(std::monostate{});
     throw ReturnException(v);
