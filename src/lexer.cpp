@@ -1,5 +1,5 @@
 #include "lexer.h"
-#include <stdexcept>
+#include "errors.h"
 #include <cctype>
 #include <unordered_map>
 
@@ -96,14 +96,14 @@ void Lexer::scanToken() {
                         case '\\': result += '\\'; break;
                         case '"': result += '"'; break;
                         default:
-                            throw std::runtime_error("[line " + std::to_string(line) + "] Error: Invalid escape sequence.");
+                            throw ParseError{line, "Invalid escape sequence."};
                     }
                 } else {
                     result += ch;
                 }
             }
             if (isAtEnd())
-                throw std::runtime_error("[line " + std::to_string(line) + "] Error: Unterminated string.");
+                throw ParseError{line, "Unterminated string."};
             advance();
             addToken(TokenType::STRING, result);
             break;
@@ -126,7 +126,7 @@ void Lexer::scanToken() {
                 addToken(it != keywords.end() ? it->second : TokenType::IDENTIFIER);
                 break;
             }
-            throw std::runtime_error("[line " + std::to_string(line) + "] Error: Unexpected character.");
+            throw ParseError{line, "Unexpected character."};
     }
 }
 

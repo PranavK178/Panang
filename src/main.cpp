@@ -2,49 +2,9 @@
 #include <fstream>
 #include <sstream>
 #include "lexer.h"
-
-namespace {
-std::string tokenTypeName(TokenType type) {
-    switch (type) {
-        case TokenType::LPAREN: return "LPAREN";
-        case TokenType::RPAREN: return "RPAREN";
-        case TokenType::LBRACE: return "LBRACE";
-        case TokenType::RBRACE: return "RBRACE";
-        case TokenType::COMMA: return "COMMA";
-        case TokenType::SEMICOLON: return "SEMICOLON";
-        case TokenType::DOT: return "DOT";
-        case TokenType::PLUS: return "PLUS";
-        case TokenType::MINUS: return "MINUS";
-        case TokenType::STAR: return "STAR";
-        case TokenType::SLASH: return "SLASH";
-        case TokenType::BANG: return "BANG";
-        case TokenType::BANG_EQUAL: return "BANG_EQUAL";
-        case TokenType::EQUAL: return "EQUAL";
-        case TokenType::EQUAL_EQUAL: return "EQUAL_EQUAL";
-        case TokenType::GREATER: return "GREATER";
-        case TokenType::GREATER_EQUAL: return "GREATER_EQUAL";
-        case TokenType::LESS: return "LESS";
-        case TokenType::LESS_EQUAL: return "LESS_EQUAL";
-        case TokenType::IDENTIFIER: return "IDENTIFIER";
-        case TokenType::STRING: return "STRING";
-        case TokenType::NUMBER: return "NUMBER";
-        case TokenType::BOWL: return "BOWL";
-        case TokenType::RECIPE: return "RECIPE";
-        case TokenType::IF: return "IF";
-        case TokenType::ELSE: return "ELSE";
-        case TokenType::WHILE: return "WHILE";
-        case TokenType::FOR: return "FOR";
-        case TokenType::SERVE: return "SERVE";
-        case TokenType::TRUE: return "TRUE";
-        case TokenType::FALSE: return "FALSE";
-        case TokenType::BLAND: return "BLAND";
-        case TokenType::AND: return "AND";
-        case TokenType::OR: return "OR";
-        case TokenType::END_OF_FILE: return "END_OF_FILE";
-    }
-    return "UNKNOWN";
-}
-}
+#include "parser.h"
+#include "interpreter.h"
+#include "errors.h"
 
 int main(int argc, char** argv) {
     if (argc < 2) {
@@ -59,11 +19,30 @@ int main(int argc, char** argv) {
     std::stringstream buf;
     buf << file.rdbuf();
 
-    Lexer lexer(buf.str());
-    auto tokens = lexer.scanTokens();
-    for (const auto& token : tokens) {
-        std::cout << tokenTypeName(token.type) << " " << token.lexeme
-                   << " (line " << token.line << ")\n";
+    bool hadError = false;
+    bool hadRuntimeError = false;
+
+    try {
+        Lexer lexer(buf.str());
+        auto tokens = lexer.scanTokens();
+        Parser parser(tokens);
+        auto stmts = parser.parse();
+        Interpreter interp;
+        try {
+            for (auto& s : stmts) interp.execute(s.get());
+        } catch (RuntimeError& e) {
+            reportError(e.line, "", e.msg);
+            hadRuntimeError = true;
+        }
+    } catch (ParseError& e) {
+        reportError(e.line, "", e.msg);
+        hadError = true;
+    } catch (std::vector<ParseError>& errors) {
+        for (auto& e : errors) reportError(e.line, "", e.msg);
+        hadError = true;
     }
+
+    if (hadError) return 65;
+    if (hadRuntimeError) return 70;
     return 0;
 }
