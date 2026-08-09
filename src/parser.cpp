@@ -347,8 +347,27 @@ std::unique_ptr<Stmt> Parser::declaration() {
     return statement();
 }
 
+void Parser::synchronize() {
+    advance();
+    while (!isAtEnd()) {
+        if (previous().type == TokenType::SEMICOLON) return;
+        switch (peek().type) {
+            case TokenType::RECIPE: case TokenType::BOWL: case TokenType::IF:
+            case TokenType::WHILE: case TokenType::FOR: case TokenType::SERVE:
+                return;
+            default: break;
+        }
+        advance();
+    }
+}
+
 std::vector<std::unique_ptr<Stmt>> Parser::parse() {
     std::vector<std::unique_ptr<Stmt>> stmts;
-    while (!isAtEnd()) stmts.push_back(declaration());
+    std::vector<ParseError> errors;
+    while (!isAtEnd()) {
+        try { stmts.push_back(declaration()); }
+        catch (ParseError& e) { errors.push_back(e); synchronize(); }
+    }
+    if (!errors.empty()) throw errors;
     return stmts;
 }
