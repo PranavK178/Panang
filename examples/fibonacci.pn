@@ -1,0 +1,6 @@
+// fibonacci.pn
+recipe fib(n) {
+    if (n < 2) { serve n; }
+    serve fib(n - 1) + fib(n - 2);
+}
+plate(fib(10));
