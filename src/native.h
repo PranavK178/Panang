@@ -14,3 +14,6 @@ struct NativeFunction {
 
 Value nativePlate(std::vector<Value>& args);
 Value nativeClock(std::vector<Value>& args);
+Value nativeLen(std::vector<Value>& args);
+Value nativeStr(std::vector<Value>& args);
+Value nativeNum(std::vector<Value>& args);

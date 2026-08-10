@@ -12,6 +12,18 @@ Interpreter::Interpreter() {
     auto clockFn = std::make_shared<NativeFunction>();
     clockFn->name = "clock"; clockFn->fixedArity = 0; clockFn->fn = nativeClock;
     globals->define("clock", Value(clockFn));
+
+    auto lenFn = std::make_shared<NativeFunction>();
+    lenFn->name = "len"; lenFn->fixedArity = 1; lenFn->fn = nativeLen;
+    globals->define("len", Value(lenFn));
+
+    auto strFn = std::make_shared<NativeFunction>();
+    strFn->name = "str"; strFn->fixedArity = 1; strFn->fn = nativeStr;
+    globals->define("str", Value(strFn));
+
+    auto numFn = std::make_shared<NativeFunction>();
+    numFn->name = "num"; numFn->fixedArity = 1; numFn->fn = nativeNum;
+    globals->define("num", Value(numFn));
 }
 
 void Interpreter::executeBlock(std::vector<std::unique_ptr<Stmt>>& stmts,
