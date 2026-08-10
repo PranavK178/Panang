@@ -4,6 +4,7 @@
 #include "value.h"
 #include "environment.h"
 #include "callable.h"
+#include "native.h"
 
 class Interpreter : public ExprVisitor, public StmtVisitor {
 public:

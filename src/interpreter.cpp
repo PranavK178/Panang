@@ -4,6 +4,14 @@
 Interpreter::Interpreter() {
     globals = std::make_shared<Environment>();
     environment = globals;
+
+    auto plateFn = std::make_shared<NativeFunction>();
+    plateFn->name = "plate"; plateFn->fixedArity = 1; plateFn->fn = nativePlate;
+    globals->define("plate", Value(plateFn));
+
+    auto clockFn = std::make_shared<NativeFunction>();
+    clockFn->name = "clock"; clockFn->fixedArity = 0; clockFn->fn = nativeClock;
+    globals->define("clock", Value(clockFn));
 }
 
 void Interpreter::executeBlock(std::vector<std::unique_ptr<Stmt>>& stmts,
@@ -37,15 +45,22 @@ Value PanangFunction::call(Interpreter& interp, std::vector<Value>& args) {
 
 Value Interpreter::visitCall(CallExpr& e) {
     Value callee = evaluate(e.callee.get());
-    if (!std::holds_alternative<std::shared_ptr<PanangFunction>>(callee))
+    bool isPanang = std::holds_alternative<std::shared_ptr<PanangFunction>>(callee);
+    bool isNative = std::holds_alternative<std::shared_ptr<NativeFunction>>(callee);
+    if (!isPanang && !isNative)
         throw RuntimeError{e.paren.line, "Can only call functions."};
-    auto fn = std::get<std::shared_ptr<PanangFunction>>(callee);
+
     std::vector<Value> args;
     for (auto& a : e.arguments) args.push_back(evaluate(a.get()));
-    if (args.size() != fn->arity())
-        throw RuntimeError{e.paren.line, "Expected " + std::to_string(fn->arity()) +
+
+    size_t fnArity = isPanang ? std::get<std::shared_ptr<PanangFunction>>(callee)->arity()
+                               : std::get<std::shared_ptr<NativeFunction>>(callee)->arity();
+    if (args.size() != fnArity)
+        throw RuntimeError{e.paren.line, "Expected " + std::to_string(fnArity) +
                                           " arguments but got " + std::to_string(args.size()) + "."};
-    return fn->call(*this, args);
+
+    if (isPanang) return std::get<std::shared_ptr<PanangFunction>>(callee)->call(*this, args);
+    return std::get<std::shared_ptr<NativeFunction>>(callee)->call(args);
 }
 
 void Interpreter::visitRecipe(RecipeStmt& s) {

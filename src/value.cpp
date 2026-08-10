@@ -1,4 +1,6 @@
 #include "value.h"
+#include "callable.h"
+#include "native.h"
 
 std::string stringify(const Value& v) {
     return std::visit([](auto&& arg) -> std::string {
@@ -17,11 +19,12 @@ std::string stringify(const Value& v) {
             return oss.str();
         } else if constexpr (std::is_same_v<T, std::string>) {
             return arg;
+        } else if constexpr (std::is_same_v<T, std::shared_ptr<PanangFunction>>) {
+            return "<recipe " + arg->declaration->name.lexeme + ">";
+        } else if constexpr (std::is_same_v<T, std::shared_ptr<NativeFunction>>) {
+            return "<native " + arg->name + ">";
         } else {
-            // shared_ptr<PanangFunction> / shared_ptr<NativeFunction>:
-            // full "<recipe name>" / "<native name>" formatting is wired in
-            // once those types are completed (Commits 34 and 42).
-            return "<function>";
+            return "";
         }
     }, v);
 }

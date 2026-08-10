@@ -9,4 +9,5 @@ add_executable(panang
     src/interpreter.cpp
     src/environment.cpp
     src/value.cpp
+    src/native.cpp
 )
