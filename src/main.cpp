@@ -6,18 +6,14 @@
 #include "interpreter.h"
 #include "errors.h"
 
-int main(int argc, char** argv) {
-    if (argc < 2) {
-        std::cerr << "Usage: panang <script>\n";
-        return 64;
-    }
-    std::ifstream file(argv[1]);
-    if (!file) {
-        std::cerr << "Cannot open file: " << argv[1] << "\n";
+int runFile(const std::string& path) {
+    std::ifstream f(path);
+    if (!f) {
+        std::cerr << "Cannot open file: " << path << "\n";
         return 74;
     }
     std::stringstream buf;
-    buf << file.rdbuf();
+    buf << f.rdbuf();
 
     bool hadError = false;
     bool hadRuntimeError = false;
@@ -45,4 +41,12 @@ int main(int argc, char** argv) {
     if (hadError) return 65;
     if (hadRuntimeError) return 70;
     return 0;
+}
+
+int main(int argc, char** argv) {
+    if (argc < 2) {
+        std::cerr << "Usage: panang <script>\n";
+        return 64;
+    }
+    return runFile(argv[1]);
 }
