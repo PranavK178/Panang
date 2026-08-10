@@ -43,10 +43,36 @@ int runFile(const std::string& path) {
     return 0;
 }
 
-int main(int argc, char** argv) {
-    if (argc < 2) {
-        std::cerr << "Usage: panang <script>\n";
-        return 64;
+void runRepl() {
+    Interpreter interp; // one persistent Interpreter/environment across lines
+    std::string line;
+    std::cout << "> ";
+    while (std::getline(std::cin, line)) {
+        try {
+            Lexer lexer(line);
+            auto tokens = lexer.scanTokens();
+            Parser parser(tokens);
+            auto stmts = parser.parse();
+            for (auto& s : stmts) interp.execute(s.get());
+        } catch (ParseError& e) {
+            reportError(e.line, "", e.msg);
+        } catch (std::vector<ParseError>& errors) {
+            for (auto& e : errors) reportError(e.line, "", e.msg);
+        } catch (RuntimeError& e) {
+            reportError(e.line, "", e.msg);
+        }
+        std::cout << "> ";
     }
-    return runFile(argv[1]);
+}
+
+int main(int argc, char** argv) {
+    if (argc > 2) {
+        std::cerr << "Usage: panang [script]\n";
+        return 64;
+    } else if (argc == 2) {
+        return runFile(argv[1]);
+    } else {
+        runRepl();
+        return 0;
+    }
 }
