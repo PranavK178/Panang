@@ -8,6 +8,7 @@ public:
     explicit Parser(std::vector<Token> tokens);
     std::unique_ptr<Expr> parseExpression(); // temporary entry point for this commit only
     std::vector<std::unique_ptr<Stmt>> parse();
+    bool atEnd() const { return isAtEnd(); }
 private:
     std::vector<Token> tokens;
     int current = 0;

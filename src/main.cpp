@@ -51,9 +51,25 @@ void runRepl() {
         try {
             Lexer lexer(line);
             auto tokens = lexer.scanTokens();
-            Parser parser(tokens);
-            auto stmts = parser.parse();
-            for (auto& s : stmts) interp.execute(s.get());
+
+            bool printedExpr = false;
+            try {
+                Parser exprParser(tokens);
+                auto expr = exprParser.parseExpression();
+                if (expr != nullptr && exprParser.atEnd()) {
+                    Value result = interp.evaluate(expr.get());
+                    std::cout << stringify(result) << "\n";
+                    printedExpr = true;
+                }
+            } catch (ParseError&) {
+                // Not a bare expression; fall through to normal statement parsing.
+            }
+
+            if (!printedExpr) {
+                Parser parser(tokens);
+                auto stmts = parser.parse();
+                for (auto& s : stmts) interp.execute(s.get());
+            }
         } catch (ParseError& e) {
             reportError(e.line, "", e.msg);
         } catch (std::vector<ParseError>& errors) {
