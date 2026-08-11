@@ -1,0 +1,9 @@
+recipe makeCounter() {
+    bowl n = 0;
+    recipe inc() { n = n + 1; serve n; }
+    serve inc;
+}
+bowl counter = makeCounter();
+plate(counter());
+plate(counter());
+plate(counter());

@@ -1,0 +1,3 @@
+for (bowl i = 0; i < 3; i = i + 1) {
+    plate(i);
+}
