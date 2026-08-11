@@ -11,3 +11,7 @@ add_executable(panang
     src/value.cpp
     src/native.cpp
 )
+
+enable_testing()
+add_test(NAME golden_suite COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_tests.sh
+          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
