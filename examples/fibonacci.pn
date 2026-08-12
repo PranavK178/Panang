@@ -1,4 +1,6 @@
 // fibonacci.pn
+// Demonstrates recursion and a base case: fib(n) calls itself twice with
+// smaller arguments until n < 2, where it returns directly.
 recipe fib(n) {
     if (n < 2) { serve n; }
     serve fib(n - 1) + fib(n - 2);

@@ -1,4 +1,9 @@
 // counter.pn
+// Demonstrates closures over a call-frame environment: each call to
+// makeCounter() creates a fresh scope holding its own "n". The nested
+// recipe inc() captures that specific scope when it is declared, so the
+// counter returned from one makeCounter() call keeps its own independent,
+// mutable state across repeated calls.
 recipe makeCounter() {
     bowl n = 0;
     recipe inc() { n = n + 1; serve n; }
